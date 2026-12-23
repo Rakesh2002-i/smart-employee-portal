@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Employee Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- LOGIN / SIGNUP -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-logo">SP</div>
+      <h1>Smart Portal</h1>
+      <p class="subtitle">Employee Management System</p>
+
+      <div class="auth-tabs">
+        <button type="button" id="loginTab" class="active" onclick="showLogin()">Login</button>
+        <button type="button" id="signupTab" onclick="showSignup()">Sign Up</button>
+      </div>
+
+      <form id="loginForm">
+        <h2>Welcome Back!</h2>
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password" required>
+
+        <label class="check-label">
+          <input type="checkbox" onchange="togglePassword('loginPassword')">
+          Show Password
+        </label>
+
+        <button type="submit" class="primary-btn">Login</button>
+      </form>
+
+      <form id="signupForm" class="hidden">
+        <h2>Create Account</h2>
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Enter your name" required>
+
+        <label>Email Address</label>
+        <input type="email" id="signupEmail" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" id="signupPassword" placeholder="Minimum 6 characters" minlength="6" required>
+
+        <label class="check-label">
+          <input type="checkbox" onchange="togglePassword('signupPassword')">
+          Show Password
+        </label>
+
+        <button type="submit" class="primary-btn">Create Account</button>
+      </form>
+
+      <p id="authMessage"></p>
+    </div>
+  </section>
+
+  <!-- APPLICATION -->
+  <div id="dashboard" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo small-logo">SP</div>
+        <div>
+          <h2>Smart Portal</h2>
+          <small>Management System</small>
+        </div>
+      </div>
+
+      <p class="menu-heading">MAIN MENU</p>
+
+      <button class="nav-link active" data-view="overview"><span>▦</span> Dashboard</button>
+      <button class="nav-link" data-view="employees"><span>♙</span> Employees</button>
+      <button class="nav-link" data-view="addEmployee"><span>＋</span> Add Employee</button>
+      <button class="nav-link" data-view="departments"><span>▤</span> Departments</button>
+
+      <div class="sidebar-bottom">
+        <div class="logged-user">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div>
+            <strong id="sidebarUser">User</strong>
+            <small>Administrator</small>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">↪ Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard Overview</h1>
+          <p>Welcome to your employee management portal.</p>
+        </div>
+        <div class="topbar-user">
+          <div class="user-avatar" id="topAvatar">U</div>
+          <span id="welcomeUser">User</span>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="overviewView" class="page-view">
+        <div class="welcome-banner">
+          <div>
+            <h2>Hello, <span id="welcomeName">User</span>! 👋</h2>
+            <p>Here is what's happening in your organization today.</p>
+          </div>
+          <button class="banner-btn" onclick="showView('addEmployee')">+ Add Employee</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">♙</div>
+            <div><p>Total Employees</p><h2 id="total">0</h2></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">▤</div>
+            <div><p>Departments</p><h2 id="departments">0</h2></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <div><p>Active Employees</p><h2 id="activeEmployees">0</h2></div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-heading">
+              <div><h3>Recent Employees</h3><p>Latest added employees</p></div>
+              <button class="text-btn" onclick="showView('employees')">View All</button>
+            </div>
+            <div id="recentEmployees" class="recent-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-heading">
+              <div><h3>Department Overview</h3><p>Employees by department</p></div>
+            </div>
+            <div id="departmentOverview" class="department-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMPLOYEES -->
+      <section id="employeesView" class="page-view hidden">
+        <div class="panel">
+          <div class="panel-heading employee-heading">
+            <div><h3>Employee Directory</h3><p>Manage all your employees here.</p></div>
+            <button class="primary-btn small-btn" onclick="showView('addEmployee')">+ Add Employee</button>
+          </div>
+
+          <input type="search" id="searchInput" class="search-input"
+            placeholder="Search by name, ID, department or email...">
+
+          <div id="employeeList" class="employee-grid"></div>
+          <p id="emptyMessage" class="empty-message">No employees found.</p>
+        </div>
+      </section>
+
+      <!-- ADD EMPLOYEE -->
+      <section id="addEmployeeView" class="page-view hidden">
+        <div class="panel form-panel">
+          <div class="panel-heading">
+            <div><h3 id="formHeading">Add New Employee</h3><p>Enter employee information below.</p></div>
+          </div>
+
+          <form id="employeeForm">
+            <input type="hidden" id="editIndex">
+
+            <div class="form-grid">
+              <div>
+                <label>Employee Name *</label>
+                <input type="text" id="empName" placeholder="Enter full name" required>
+              </div>
+
+              <div>
+                <label>Employee ID</label>
+                <input type="text" id="empId" placeholder="Auto generated" readonly>
+              </div>
+
+              <div>
+                <label>Department *</label>
+                <select id="departmentSelect" required>
+                  <option value="">Select Department</option>
+                  <option>IT</option>
+                  <option>HR</option>
+                  <option>Finance</option>
+                  <option>Sales</option>
+                  <option>Marketing</option>
+                  <option>Operations</option>
+                  <option>Support</option>
+                </select>
+              </div>
+
+              <div>
+                <label>Email Address *</label>
+                <input type="email" id="empEmail" placeholder="employee@email.com" required>
+              </div>
+
+              <div>
+                <label>Phone Number</label>
+                <input type="tel" id="empPhone" placeholder="Enter phone number">
+              </div>
+
+              <div>
+                <label>Employee Photo</label>
+                <input type="file" id="empPhoto" accept="image/*">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn" id="submitBtn">Save Employee</button>
+              <button type="button" class="cancel-btn" id="cancelBtn">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- DEPARTMENTS -->
+      <section id="departmentsView" class="page-view hidden">
+        <div class="panel">
+          <div class="panel-heading">
+            <div><h3>Department Overview</h3><p>Employee count in each department.</p></div>
+          </div>
+          <div id="departmentCards" class="department-cards"></div>
+        </div>
+      </section>
+
+      <footer>© 2026 Smart Employee Portal. All rights reserved.</footer>
+    </main>
+  </div>
+
+  <!-- CUSTOM DELETE POPUP -->
+  <div id="deleteModal" class="modal-overlay hidden">
+    <div class="delete-modal">
+      <div class="delete-icon">!</div>
+      <h2>Delete Employee?</h2>
+      <p>Are you sure you want to delete</p>
+      <h3 id="deleteEmployeeName">Employee Name</h3>
+      <p class="warning-text">This action cannot be undone.</p>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelDelete" class="modal-cancel">Cancel</button>
+        <button type="button" id="confirmDelete" class="modal-delete">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
